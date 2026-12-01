@@ -7,7 +7,7 @@ export const InteractiveDemoBar = ({ onExitDemo, onNavigateToRegister, }) => {
     const demoRoles = [
         {
             role: 'admin',
-            name: 'Dr. Sarah Jenkins',
+            name: 'Sarah Jenkins',
             title: 'Family Admin',
         },
         {
