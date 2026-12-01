@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env, isDemoMode } from '../config/env.js';
 import { storage } from '../services/storage.js';
+import { demoStore } from '../data/demoDataStore.js';
 import { RegisterSchema, LoginSchema, DemoLoginSchema } from '../validators/schemas.js';
 import { AuthenticatedRequest } from '../middleware/auth.js';
 
@@ -97,11 +98,6 @@ export async function login(req: AuthenticatedRequest, res: Response): Promise<v
 }
 
 export async function demoLogin(req: AuthenticatedRequest, res: Response): Promise<void> {
-  if (!isDemoMode && process.env.NODE_ENV === 'production') {
-    res.status(403).json({ success: false, error: 'Demo login is disabled in production mode.' });
-    return;
-  }
-
   const { role } = DemoLoginSchema.parse(req.body);
 
   // Find the demo user corresponding to this role
@@ -112,14 +108,22 @@ export async function demoLogin(req: AuthenticatedRequest, res: Response): Promi
   };
 
   const targetEmail = demoEmailMap[role];
-  const user = await storage.findUserByEmail(targetEmail);
+  let user = await storage.findUserByEmail(targetEmail);
+
+  if (!user) {
+    user = (demoStore.users.find((u) => u.email.toLowerCase() === targetEmail.toLowerCase()) as any) || null;
+  }
 
   if (!user) {
     res.status(404).json({ success: false, error: `Demo account for role ${role} not found.` });
     return;
   }
 
-  const org = await storage.findOrgById(user.organizationId);
+  let org = await storage.findOrgById(user.organizationId);
+  if (!org) {
+    org = (demoStore.organizations.find((o) => o.id === user?.organizationId) as any) || null;
+  }
+
   const token = generateToken(user.id, user.role, user.organizationId);
   const { password, ...safeUser } = user;
 

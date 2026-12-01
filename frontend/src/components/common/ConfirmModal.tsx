@@ -37,7 +37,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </button>
 
         <div className="flex items-start gap-4">
-          <div className={`p-3 rounded-full flex-shrink-0 ${variant === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'}`}>
+          <div className={`p-3 rounded-xl flex-shrink-0 ${variant === 'danger' ? 'bg-rose-50 text-rose-600' : 'bg-royal-50 text-royal-600'}`}>
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="flex-1">
@@ -62,7 +62,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             className={`px-4 py-2 rounded-lg text-sm font-semibold text-white shadow-sm transition-all ${
               variant === 'danger'
                 ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-royal-600 hover:bg-royal-700 shadow-sm shadow-royal-600/20'
             } ${isLoading ? 'opacity-70 cursor-not-allowed' : ''}`}
           >
             {isLoading ? 'Processing...' : confirmLabel}

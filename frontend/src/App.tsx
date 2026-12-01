@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { AppLayout } from './components/layout/AppLayout';
 import { NavPage } from './components/layout/Sidebar';
 import { Heart, Bot, Sparkles } from 'lucide-react';
+import { UserRole } from './types';
 
 // Pages
+import { LandingPage } from './pages/LandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { TasksPage } from './pages/TasksPage';
 import { SchedulePage } from './pages/SchedulePage';
@@ -18,12 +20,89 @@ import { SettingsPage } from './pages/SettingsPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 
+type SaaSView = 'landing' | 'login' | 'register' | 'workspace';
+
 const AppContent: React.FC = () => {
-  const { isAuthenticated, isLoading, organization } = useAuth();
+  const {
+    isAuthenticated,
+    isLoading,
+    organization,
+    isDemoSession,
+    startDemoSession,
+    exitDemo,
+  } = useAuth();
+
+  const [currentView, setCurrentView] = useState<SaaSView>(() => {
+    // Check initial URL hash
+    if (window.location.hash === '#login') return 'login';
+    if (window.location.hash === '#register') return 'register';
+    if (window.location.hash === '#demo') return 'workspace';
+    return 'landing';
+  });
+
   const [currentPage, setCurrentPage] = useState<NavPage>('dashboard');
-  const [authView, setAuthView] = useState<'login' | 'register'>('login');
   const [searchTerm, setSearchTerm] = useState('');
 
+  // Synchronize hash changes (browser back/forward)
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash === '#login') {
+        setCurrentView('login');
+      } else if (hash === '#register') {
+        setCurrentView('register');
+      } else if (hash === '#demo') {
+        if (!isAuthenticated) {
+          startDemoSession('admin');
+        }
+        setCurrentView('workspace');
+      } else if (hash === '#landing' || hash === '' || hash === '#features' || hash === '#how-it-works' || hash === '#roles' || hash === '#benefits') {
+        if (!isAuthenticated || isDemoSession) {
+          setCurrentView('landing');
+        }
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [isAuthenticated, isDemoSession, startDemoSession]);
+
+  // Handle starting the interactive demo
+  const handleStartDemo = async (role: UserRole = 'admin') => {
+    try {
+      await startDemoSession(role);
+      setCurrentView('workspace');
+      window.location.hash = '#demo';
+    } catch (err) {
+      console.error('Failed to start demo session:', err);
+    }
+  };
+
+  // Handle exiting demo and returning to landing page
+  const handleExitDemo = () => {
+    exitDemo();
+    setCurrentView('landing');
+    window.location.hash = '';
+  };
+
+  const handleNavigateToLogin = () => {
+    if (isDemoSession) exitDemo();
+    setCurrentView('login');
+    window.location.hash = '#login';
+  };
+
+  const handleNavigateToRegister = () => {
+    if (isDemoSession) exitDemo();
+    setCurrentView('register');
+    window.location.hash = '#register';
+  };
+
+  const handleNavigateToHome = () => {
+    setCurrentView('landing');
+    window.location.hash = '';
+  };
+
+  // Loading Screen
   if (isLoading) {
     return (
       <div className="min-h-screen bg-slate-900 flex flex-col items-center justify-center text-white space-y-4">
@@ -38,13 +117,42 @@ const AppContent: React.FC = () => {
     );
   }
 
-  if (!isAuthenticated) {
-    if (authView === 'register') {
-      return <RegisterPage onNavigateToLogin={() => setAuthView('login')} />;
+  // 1. Registered authenticated user (non-demo) always sees their real workspace
+  if (isAuthenticated && !isDemoSession) {
+    // fall through to render the workspace below
+  } else if (!isAuthenticated || currentView === 'landing' || currentView === 'login' || currentView === 'register') {
+    // 2. Public Visitor Experience
+    if (currentView === 'login') {
+      return (
+        <LoginPage
+          onNavigateToRegister={handleNavigateToRegister}
+          onNavigateToHome={handleNavigateToHome}
+          onStartDemo={handleStartDemo}
+        />
+      );
     }
-    return <LoginPage onNavigateToRegister={() => setAuthView('register')} />;
+
+    if (currentView === 'register') {
+      return (
+        <RegisterPage
+          onNavigateToLogin={handleNavigateToLogin}
+          onNavigateToHome={handleNavigateToHome}
+          onStartDemo={handleStartDemo}
+        />
+      );
+    }
+
+    // Default: Public SaaS Landing Page
+    return (
+      <LandingPage
+        onStartDemo={handleStartDemo}
+        onNavigateToLogin={handleNavigateToLogin}
+        onNavigateToRegister={handleNavigateToRegister}
+      />
+    );
   }
 
+  // 3. Interactive Demo or Registered Authenticated Workspace
   const pageTitles: Record<NavPage, { title: string; subtitle?: string }> = {
     dashboard: {
       title: 'Care Coordination Overview',
@@ -117,6 +225,9 @@ const AppContent: React.FC = () => {
       subtitle={pageTitles[currentPage]?.subtitle}
       searchTerm={searchTerm}
       onSearchChange={setSearchTerm}
+      onExitDemo={handleExitDemo}
+      onNavigateToRegister={handleNavigateToRegister}
+      onNavigateToLogin={handleNavigateToLogin}
     >
       {renderActivePage()}
 

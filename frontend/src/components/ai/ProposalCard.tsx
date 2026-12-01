@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Check, X, ShieldAlert, CheckCircle2, Clock, User, Tag } from 'lucide-react';
+import { Check, X, ShieldAlert, CheckCircle2, Clock, User, Tag } from 'lucide-react';
 import { AIProposal } from '../../types';
 
 interface ProposalCardProps {
@@ -26,99 +26,104 @@ export const ProposalCard: React.FC<ProposalCardProps> = ({ proposal, onReview }
   const p = proposal.payload;
 
   return (
-    <div className="mt-3 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700/80">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-700">
+    <div className="mt-3 bg-slate-900 text-slate-100 rounded-xl p-4 border border-slate-800">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-            AI Action Proposal
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <span className="text-xs font-semibold text-slate-200">
+            Action proposal
           </span>
         </div>
 
         <span
-          className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider ${
+          className={`px-2 py-0.5 rounded text-[11px] font-medium border ${
             status === 'executed'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-800'
               : status === 'rejected'
-              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
-              : 'bg-amber-500/20 text-amber-300 border border-amber-500/30 animate-pulse'
+              ? 'bg-rose-950/80 text-rose-300 border-rose-800'
+              : 'bg-amber-950/80 text-amber-300 border-amber-800'
           }`}
         >
-          {status === 'executed' ? 'Executed' : status === 'rejected' ? 'Rejected' : 'Pending Confirmation'}
+          {status === 'executed' ? 'Applied' : status === 'rejected' ? 'Declined' : 'Awaiting confirmation'}
         </span>
       </div>
 
       <div className="mt-3 space-y-2 text-xs">
-        <h4 className="text-sm font-bold text-white">{proposal.title}</h4>
-        <p className="text-slate-300 leading-relaxed italic">"{proposal.rationale}"</p>
+        <h4 className="text-sm font-medium text-white">{proposal.title}</h4>
+        <p className="text-slate-400 leading-relaxed">{proposal.rationale}</p>
 
         {/* Structured proposed payload details */}
-        <div className="mt-2.5 p-3 rounded-xl bg-slate-950/60 border border-slate-800 space-y-1.5 font-mono text-[11px] text-slate-300">
+        <div className="mt-2.5 p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-xs text-slate-300 tabular-nums">
           {p.title && (
-            <div>
-              <span className="text-slate-500">Proposed Title:</span> <span className="text-emerald-300 font-semibold">{p.title}</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Task title:</span>
+              <span className="text-slate-200 font-medium">{p.title}</span>
             </div>
           )}
           {p.category && (
-            <div>
-              <span className="text-slate-500">Category:</span> <span className="capitalize">{p.category}</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Category:</span>
+              <span className="capitalize text-slate-300">{p.category}</span>
             </div>
           )}
           {p.priority && (
-            <div>
-              <span className="text-slate-500">Priority:</span> <span className="uppercase font-bold text-amber-400">{p.priority}</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Priority:</span>
+              <span className="capitalize font-medium text-amber-400">{p.priority}</span>
             </div>
           )}
           {p.dueTime && (
-            <div>
-              <span className="text-slate-500">Proposed Due:</span> {new Date(p.dueTime).toLocaleString()}
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Proposed due:</span>
+              <span className="text-slate-300">{new Date(p.dueTime).toLocaleString()}</span>
             </div>
           )}
           {p.assignedCaregiverName && (
-            <div>
-              <span className="text-slate-500">Target Assignee:</span> <span className="text-white font-semibold">{p.assignedCaregiverName}</span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Assignee:</span>
+              <span className="text-white font-medium">{p.assignedCaregiverName}</span>
             </div>
           )}
           {p.previousCaregiverName && (
-            <div>
-              <span className="text-slate-500">Reassigned From:</span> {p.previousCaregiverName}
+            <div className="flex items-baseline gap-2">
+              <span className="text-slate-500 w-24 flex-shrink-0">Reassigned from:</span>
+              <span className="text-slate-400">{p.previousCaregiverName}</span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Action Confirmation Buttons */}
+      {/* Confirmation Actions */}
       {status === 'pending' ? (
-        <div className="mt-4 pt-3 border-t border-slate-700/80 flex items-center justify-between gap-3">
-          <span className="text-[11px] text-slate-400 hidden sm:inline flex items-center gap-1">
-            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" /> Consequential action requires confirmation
+        <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between gap-3">
+          <span className="text-[11px] text-slate-400 flex items-center gap-1.5">
+            <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+            <span>Requires human confirmation before updating care circle</span>
           </span>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2">
             <button
               disabled={isProcessing}
               onClick={() => handleAction('reject')}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors disabled:opacity-50"
+              className="px-2.5 py-1 rounded text-xs text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors disabled:opacity-50"
             >
-              Reject
+              Decline
             </button>
             <button
               disabled={isProcessing}
               onClick={() => handleAction('approve')}
-              className="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1.5 disabled:opacity-50"
+              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-royal-600 hover:bg-royal-700 shadow-sm shadow-royal-600/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5" />
-              {isProcessing ? 'Applying...' : 'Confirm & Apply Changes'}
+              <span>{isProcessing ? 'Applying...' : 'Confirm & apply'}</span>
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-3 pt-3 border-t border-slate-700/80 flex items-center gap-2 text-xs text-slate-400">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="mt-3 pt-3 border-t border-slate-800 flex items-center gap-2 text-xs text-slate-400">
+          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
           <span>
-            Proposal {status === 'executed' ? 'confirmed and applied to database.' : 'declined and discarded.'}
+            {status === 'executed' ? 'Changes applied to care circle.' : 'Proposal declined.'}
           </span>
         </div>
       )}

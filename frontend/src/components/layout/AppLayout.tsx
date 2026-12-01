@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Sidebar, NavPage } from './Sidebar';
 import { Header } from './Header';
 import { DemoModeBanner } from '../common/DemoModeBanner';
+import { InteractiveDemoBar } from '../common/InteractiveDemoBar';
+import { useAuth } from '../../context/AuthContext';
 
 interface AppLayoutProps {
   currentPage: NavPage;
@@ -10,6 +12,9 @@ interface AppLayoutProps {
   subtitle?: string;
   searchTerm: string;
   onSearchChange: (value: string) => void;
+  onExitDemo?: () => void;
+  onNavigateToRegister?: () => void;
+  onNavigateToLogin?: () => void;
   children: React.ReactNode;
 }
 
@@ -20,15 +25,35 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   subtitle,
   searchTerm,
   onSearchChange,
+  onExitDemo,
+  onNavigateToRegister,
+  onNavigateToLogin,
   children,
 }) => {
+  const { isDemoSession, exitDemo } = useAuth();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  const handleExitDemo = () => {
+    if (onExitDemo) {
+      onExitDemo();
+    } else {
+      exitDemo();
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-900">
-      {/* Top Demo Banner */}
-      <DemoModeBanner onNavigateToSettings={() => onNavigate('settings')} />
+      {/* Top Demo Banner: Show InteractiveDemoBar if in demo session */}
+      {isDemoSession ? (
+        <InteractiveDemoBar
+          onExitDemo={handleExitDemo}
+          onNavigateToRegister={onNavigateToRegister || (() => {})}
+          onNavigateToLogin={onNavigateToLogin || (() => {})}
+        />
+      ) : (
+        <DemoModeBanner onNavigateToSettings={() => onNavigate('settings')} />
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {/* Desktop Sidebar */}

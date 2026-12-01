@@ -40,7 +40,7 @@ export const AcknowledgeModal: React.FC<AcknowledgeModalProps> = ({
       <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="p-2 rounded-lg bg-royal-50 text-royal-600">
               <CheckCircle2 className="w-5 h-5" />
             </div>
             <div>
@@ -91,7 +91,7 @@ export const AcknowledgeModal: React.FC<AcknowledgeModalProps> = ({
               placeholder="e.g. Received notes. Eleanor is resting, ready for afternoon tasks."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500/20 focus:border-royal-500 text-slate-900"
             />
           </div>
 
@@ -107,7 +107,7 @@ export const AcknowledgeModal: React.FC<AcknowledgeModalProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all disabled:opacity-50"
+              className="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-royal-600 hover:bg-royal-700 shadow-md shadow-royal-600/20 transition-all disabled:opacity-50"
             >
               {isSubmitting ? 'Acknowledging...' : 'Confirm & Acknowledge Shift'}
             </button>

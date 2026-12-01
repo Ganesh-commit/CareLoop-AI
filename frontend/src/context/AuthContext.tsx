@@ -8,8 +8,11 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   isDemoMode: boolean;
+  isDemoSession: boolean;
   login: (email: string, password: string) => Promise<void>;
   demoLogin: (role: UserRole) => Promise<void>;
+  startDemoSession: (role?: UserRole) => Promise<void>;
+  exitDemo: () => void;
   register: (data: any) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -22,6 +25,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(true);
+  const [isDemoSession, setIsDemoSession] = useState<boolean>(() => {
+    return localStorage.getItem('careloop_is_demo') === 'true';
+  });
 
   // Check initial authentication and backend health
   useEffect(() => {
@@ -38,19 +44,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         const token = localStorage.getItem('careloop_token');
+        const isDemo = localStorage.getItem('careloop_is_demo') === 'true';
+
         if (token) {
           const res: any = await api.get('/auth/me');
           if (res.success && res.data) {
             setUser(res.data.user);
             setOrganization(res.data.organization);
+            setIsDemoSession(isDemo);
           } else {
             localStorage.removeItem('careloop_token');
+            localStorage.removeItem('careloop_is_demo');
+            setIsDemoSession(false);
           }
         }
       } catch (err) {
         localStorage.removeItem('careloop_token');
+        localStorage.removeItem('careloop_is_demo');
         setUser(null);
         setOrganization(null);
+        setIsDemoSession(false);
       } finally {
         setIsLoading(false);
       }
@@ -65,6 +78,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res: any = await api.post('/auth/login', { email, password });
       if (res.success && res.data) {
         localStorage.setItem('careloop_token', res.data.token);
+        localStorage.removeItem('careloop_is_demo');
+        setIsDemoSession(false);
         setUser(res.data.user);
         setOrganization(res.data.organization);
       }
@@ -79,6 +94,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const res: any = await api.post('/auth/demo-login', { role });
       if (res.success && res.data) {
         localStorage.setItem('careloop_token', res.data.token);
+        localStorage.setItem('careloop_is_demo', 'true');
+        setIsDemoSession(true);
         setUser(res.data.user);
         setOrganization(res.data.organization);
       }
@@ -87,12 +104,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const startDemoSession = async (role: UserRole = 'admin') => {
+    await demoLogin(role);
+  };
+
+  const exitDemo = () => {
+    localStorage.removeItem('careloop_token');
+    localStorage.removeItem('careloop_is_demo');
+    setIsDemoSession(false);
+    setUser(null);
+    setOrganization(null);
+  };
+
   const register = async (data: any) => {
     setIsLoading(true);
     try {
       const res: any = await api.post('/auth/register', data);
       if (res.success && res.data) {
         localStorage.setItem('careloop_token', res.data.token);
+        localStorage.removeItem('careloop_is_demo');
+        setIsDemoSession(false);
         setUser(res.data.user);
         setOrganization(res.data.organization);
       }
@@ -103,6 +134,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     localStorage.removeItem('careloop_token');
+    localStorage.removeItem('careloop_is_demo');
+    setIsDemoSession(false);
     setUser(null);
     setOrganization(null);
   };
@@ -127,8 +160,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         isAuthenticated: Boolean(user),
         isDemoMode,
+        isDemoSession,
         login,
         demoLogin,
+        startDemoSession,
+        exitDemo,
         register,
         logout,
         refreshUser,

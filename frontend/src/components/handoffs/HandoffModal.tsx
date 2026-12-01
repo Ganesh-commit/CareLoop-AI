@@ -89,20 +89,20 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 p-6 animate-in fade-in zoom-in-95">
+      <div className="relative w-full max-w-xl bg-white rounded-xl shadow-2xl border border-slate-200 p-6 animate-in fade-in zoom-in-95">
         <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-lg bg-brand-50 text-brand-600">
-              <ArrowRightLeft className="w-5 h-5" />
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">
+              <ArrowRightLeft className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900">Record Shift Handoff</h2>
-              <p className="text-xs text-slate-500">Structured transfer of non-clinical observations and responsibilities</p>
+              <h2 className="text-base font-semibold text-slate-900">Record Shift Handoff</h2>
+              <p className="text-xs text-slate-500">Structured transfer of non-clinical observations & tasks</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
+            className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -117,14 +117,14 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Incoming Caregiver (Recipient) *
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              Incoming caregiver (recipient) <span className="text-rose-500">*</span>
             </label>
             <select
               required
               value={toCaregiverId}
               onChange={(e) => setToCaregiverId(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal-500/20 focus:border-royal-500 text-slate-900 transition-colors"
             >
               <option value="">Select receiving caregiver...</option>
               {eligibleReceivers.map((member) => (
@@ -137,34 +137,34 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Shift Start Time
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                Shift start time
               </label>
               <input
                 type="time"
                 required
                 value={shiftStart}
                 onChange={(e) => setShiftStart(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 tabular-nums transition-colors"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Shift End Time
+              <label className="block text-xs font-medium text-slate-700 mb-1.5">
+                Shift end time
               </label>
               <input
                 type="time"
                 required
                 value={shiftEnd}
                 onChange={(e) => setShiftEnd(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 tabular-nums transition-colors"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Shift Summary *
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              Shift summary <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -172,13 +172,13 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               placeholder="e.g. Morning routine went smoothly, garden walk completed"
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Non-Clinical Observations & Well-Being Notes *
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              Non-clinical observations & well-being notes <span className="text-rose-500">*</span>
             </label>
             <textarea
               rows={3}
@@ -186,27 +186,27 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
               placeholder="Note mood, appetite, mobility/stiffness, fluid intake, cognitive engagement... (Do not record clinical diagnosis)"
               value={observations}
               onChange={(e) => setObservations(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+              className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900 transition-colors"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-              Outstanding Responsibilities Handed Over
+            <label className="block text-xs font-medium text-slate-700 mb-1.5">
+              Outstanding responsibilities handed over
             </label>
 
             {/* Checkboxes from active tasks */}
-            <div className="space-y-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+            <div className="space-y-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-lg border border-slate-200">
               {activeTasks.length === 0 ? (
                 <p className="text-xs text-slate-400 p-2">No active tasks currently pending.</p>
               ) : (
                 activeTasks.map((t) => (
-                  <label key={t.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer p-1 rounded hover:bg-slate-100">
+                  <label key={t.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer p-1.5 rounded hover:bg-slate-100 transition-colors">
                     <input
                       type="checkbox"
                       checked={selectedTasks.includes(t.title)}
                       onChange={() => toggleTask(t.title)}
-                      className="rounded text-brand-600 focus:ring-brand-500"
+                      className="rounded text-emerald-600 focus:ring-emerald-500"
                     />
                     <span className="truncate">{t.title} ({t.priority})</span>
                   </label>
@@ -222,12 +222,12 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                 value={customTask}
                 onChange={(e) => setCustomTask(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addCustomTask())}
-                className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500"
+                className="flex-1 px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-900"
               />
               <button
                 type="button"
                 onClick={addCustomTask}
-                className="px-3 py-1.5 text-xs font-semibold bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 flex items-center gap-1"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 flex items-center gap-1 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
@@ -239,10 +239,10 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
                 {selectedTasks.map((t) => (
                   <span
                     key={t}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] bg-brand-50 text-brand-800 border border-brand-200"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200"
                   >
                     <span className="truncate max-w-[200px]">{t}</span>
-                    <button type="button" onClick={() => removeTask(t)} className="text-brand-600 hover:text-brand-900">
+                    <button type="button" onClick={() => removeTask(t)} className="text-emerald-600 hover:text-emerald-900">
                       <X className="w-3 h-3" />
                     </button>
                   </span>
@@ -251,21 +251,21 @@ export const HandoffModal: React.FC<HandoffModalProps> = ({
             )}
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors"
+              className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition-all disabled:opacity-50"
+              className="px-4 py-2 rounded-lg text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Shift Handoff'}
+              {isSubmitting ? 'Submitting...' : 'Submit shift handoff'}
             </button>
           </div>
         </form>

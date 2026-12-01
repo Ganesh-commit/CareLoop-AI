@@ -36,5 +36,6 @@ coverage/
 # Database dumps / temp files
 *.sqlite
 *.db
+backend/data/
 tmp/
 scratch/
